@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Exam_attempt_details extends Model
+class ExamAttemptDetails extends Model
 {
     /** @use HasFactory<\Database\Factories\ExamAttemptDetailsFactory> */
     use HasFactory;
@@ -28,7 +28,7 @@ class Exam_attempt_details extends Model
         'time_taken_seconds' => 'integer',
     ];
     public function examAttempt(){
-        return $this->belongsTo(Exam_attempts::class, 'exam_attempt_id');
+        return $this->belongsTo(ExamAttempts::class, 'exam_attempt_id');
     }
     public function question(){
         return $this->belongsTo(Questions::class, 'question_id');

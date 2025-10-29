@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Exam_attempts extends Model
+class ExamAttempts extends Model
 {
     /** @use HasFactory<\Database\Factories\ExamAttemptsFactory> */
     use HasFactory;
@@ -40,7 +40,7 @@ class Exam_attempts extends Model
     }
 
     public function attemptDetails(){
-        return $this->hasMany(Exam_attempt_details::class, 'exam_attempt_id');
+        return $this->hasMany(ExamAttemptDetails::class, 'exam_attempt_id');
     }
 
     public function result(){

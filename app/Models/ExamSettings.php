@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Exam_settings extends Model
+class ExamSettings extends Model
 {
     /** @use HasFactory<\Database\Factories\ExamSettingsFactory> */
     use HasFactory;

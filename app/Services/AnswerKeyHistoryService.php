@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\admin_answer_keys_histories;
-use App\Models\Exam_attempts;
+use App\Models\ExamAttempts;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -61,7 +61,7 @@ class AnswerKeyHistoryService
             return 0;
         }
 
-        return Exam_attempts::where('exam_id', $examId)
+        return ExamAttempts::where('exam_id', $examId)
             ->where('status', 'completed')
             ->count();
     }
@@ -87,7 +87,7 @@ class AnswerKeyHistoryService
 
         DB::transaction(function() use ($history) {
             // Get all affected attempts
-            $attempts = Exam_attempts::where('exam_id', $history->exam_id)
+            $attempts = ExamAttempts::where('exam_id', $history->exam_id)
                 ->where('status', 'completed')
                 ->get();
 

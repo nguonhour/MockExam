@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Exams;
 use App\Models\Categories;
-use App\Models\exam_settings;
+use App\Models\ExamSettings;
 use App\Models\admin_edit_exams;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,7 +75,7 @@ class AdminExamsController extends Controller
             $exam = Exams::create($validated);
 
             // Create default exam settings
-            exam_settings::create([
+            ExamSettings::create([
                 'exam_id' => $exam->id,
                 'shuffle_questions' => $request->boolean('shuffle_questions'),
                 'shuffle_choices' => $request->boolean('shuffle_choices'),

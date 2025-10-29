@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\exams;
 use App\Models\questions;
-use App\Models\exam_attempts;
+use App\Models\ExamAttempts;
 use App\Models\student_results;
 use App\Models\categories;
 use Illuminate\Http\Request;
@@ -38,11 +38,11 @@ class AdminController extends Controller
                     exams::where('created_by', auth()->id())->where('is_active', true)->count() : 0,
                 'total_students' => User::where('user_type', 'user')->count(),
                 'total_attempts' => Schema::hasTable('exam_attempts') ? 
-                    exam_attempts::whereIn('exam_id', function($query) {
+                    ExamAttempts::whereIn('exam_id', function($query) {
                         $query->select('id')->from('exams')->where('created_by', auth()->id());
                     })->count() : 0,
                 'completed_attempts' => Schema::hasTable('exam_attempts') ? 
-                    exam_attempts::whereIn('exam_id', function($query) {
+                    ExamAttempts::whereIn('exam_id', function($query) {
                         $query->select('id')->from('exams')->where('created_by', auth()->id());
                     })->where('status', 'completed')->count() : 0,
                 'average_score' => Schema::hasTable('student_results') ? 
@@ -61,7 +61,7 @@ class AdminController extends Controller
 
             // Recent student attempts on admin's exams
             $recent_attempts = Schema::hasTable('exam_attempts') ? 
-                exam_attempts::whereIn('exam_id', function($query) {
+                ExamAttempts::whereIn('exam_id', function($query) {
                     $query->select('id')->from('exams')->where('created_by', auth()->id());
                 })
                 ->with(['user', 'exam'])

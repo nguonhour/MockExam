@@ -5,7 +5,7 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\exam_attempt_details>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ExamAttemptDetails>
  */
 class ExamAttemptDetailsFactory extends Factory
 {
