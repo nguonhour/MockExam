@@ -32,7 +32,7 @@ class SuperAdminQuestionsController extends Controller
                                                 $q->orderBy('sort_order');
                                             }
                                         ]);
-        
+
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
@@ -281,7 +281,7 @@ class SuperAdminQuestionsController extends Controller
             $validated['image_url'] = $request->file('image')->store('question_images', 'public');
         }
 
-        $validated['created_by'] = auth()->id();
+        $validated['created_by'] = Auth::id(); 
         $validated['is_active'] = $request->has('is_active');
 
         // Clean up options

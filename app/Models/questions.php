@@ -69,7 +69,7 @@ class Questions extends Model
     public function creator(){
         return $this->belongsTo(User::class, 'created_by');
     }
-    public function questionOptions(){
+    public function options(){
         return $this->hasMany(question_options::class, 'question_id')->orderBy('sort_order');
     }
     public function correctOption(){
