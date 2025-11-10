@@ -32,9 +32,9 @@ return new class extends Migration
             ])->default('multiple_choice');
             // $table->enum('question_type', ['multiple_choice', 'true_false', 'short_answer']);
             $table->string('image_url')->nullable();
-            $table->json('choices');
+            $table->json('choices')->nullable();
             $table->json('choice_images')->nullable();
-            $table->string('correct_answer');
+            $table->string('correct_answer')->nullable();
             $table->text('explanation')->nullable();
             $table->enum('difficulty_level', ['easy', 'medium', 'hard'])->default('medium');
             $table->json('tags')->nullable();
