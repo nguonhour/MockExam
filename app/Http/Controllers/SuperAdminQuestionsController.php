@@ -32,7 +32,7 @@ class SuperAdminQuestionsController extends Controller
                                                 $q->orderBy('sort_order');
                                             }
                                         ]);
-        
+
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
@@ -172,45 +172,26 @@ class SuperAdminQuestionsController extends Controller
         ));
     }
     public function create(Request $request){
-        // $exams = Exams::with('category')->where('is_active', true)->get();
-        // $universities = Universities::active()->orderBy('name')->get();
-        // $categories = Categories::where('is_active', true)->orderBy('name')->get();
-        // $subjects = Subjects::active()->with(['university', 'category'])->orderBy('name')->get();
-
-        // return view('super_admin.questions.create', compact('exams', 'universities', 'categories', 'subjects'));
-
-        // Get countries
-        $countries = universities::distinct()->pluck('country')->filter()->sort()->values();
+        // Get all countries from universities
+        $countries = Universities::distinct()->pluck('country')->filter()->sort()->values();
         
-        $universities = collect();
-        $subjects = collect();
-        $exams = collect();
+        // Get all active universities with their country
+        $universities = Universities::where('is_active', true)
+                                   ->orderBy('name')
+                                   ->get();
 
-        // If country is selected, get universities
-        if ($request->filled('country')) {
-            $universities = universities::where('country', $request->country)
-                                      ->where('is_active', true)
-                                      ->orderBy('name')
-                                      ->get();
-        }
+        // Get all active subjects with university relationship
+        $subjects = Subjects::where('is_active', true)
+                           ->orderBy('name')
+                           ->get();
 
-        // If university is selected, get subjects
-        if ($request->filled('university_id')) {
-            $subjects = subjects::where('university_id', $request->university_id)
-                               ->where('is_active', true)
-                               ->orderBy('name')
-                               ->get();
-        }
+        // Get all active exams with subject relationship
+        $exams = Exams::where('is_active', true)
+                     ->orderBy('title')
+                     ->get();
 
-        // If subject is selected, get exams
-        if ($request->filled('subject_id')) {
-            $exams = exams::where('subject_id', $request->subject_id)
-                         ->where('is_active', true)
-                         ->orderBy('title')
-                         ->get();
-        }
-
-        $categories = categories::where('is_active', true)->orderBy('name')->get();
+        // Get all active categories
+        $categories = Categories::where('is_active', true)->orderBy('name')->get();
 
         return view('super_admin.questions.create', compact(
             'countries',
@@ -219,7 +200,6 @@ class SuperAdminQuestionsController extends Controller
             'exams',
             'categories'
         ));
-
     }
     public function store(Request $request){
 
@@ -231,7 +211,7 @@ class SuperAdminQuestionsController extends Controller
             'country'      => 'required|exists:universities,country',
             'title'         => 'required|string|max:255',
             'description'   => 'nullable|string',
-            'question_type' => 'required|in:multiple_choice,true_false,short_answer,fill_blank',
+            'question_type' => 'required|in:multiple_choice,true_false,short_answer,fill_in_blank',
             'choices'       => 'required_if:question_type,multiple_choice,true_false|array|min:2',
             'choices.*'     => 'required_if:question_type,multiple_choice,true_false|string|max:255',
             // 'correct_answer'=> 'required|string',
@@ -281,7 +261,7 @@ class SuperAdminQuestionsController extends Controller
             $validated['image_url'] = $request->file('image')->store('question_images', 'public');
         }
 
-        $validated['created_by'] = auth()->id();
+        $validated['created_by'] = Auth::id(); 
         $validated['is_active'] = $request->has('is_active');
 
         // Clean up options
@@ -320,7 +300,23 @@ class SuperAdminQuestionsController extends Controller
                 'is_active' => $validated['is_active'] ?? true,
                 'sort_order' => $validated['sort_order'] ?? 0,
                 'created_by' => Auth::id(),
+                'choices' => json_encode([]), // Default to empty JSON array
             ];
+            
+            // Add choices for multiple choice and true/false questions
+            if (isset($validated['choices']) && in_array($validated['question_type'], ['multiple_choice', 'true_false'])) {
+                $questionData['choices'] = json_encode($validated['choices']);
+            }
+            
+            // Add correct_answer for non-multiple-choice questions
+            if (isset($validated['correct_answer']) && !in_array($validated['question_type'], ['multiple_choice', 'true_false'])) {
+                $questionData['correct_answer'] = $validated['correct_answer'];
+            }
+            
+            // Add correct_option for multiple choice and true/false
+            if (isset($validated['correct_option']) && in_array($validated['question_type'], ['multiple_choice', 'true_false'])) {
+                $questionData['correct_answer'] = $validated['correct_option'];
+            }
 
             $question = Questions::create($questionData);
 
@@ -346,7 +342,7 @@ class SuperAdminQuestionsController extends Controller
                 'admin_id' => Auth::id(),
                 'exam_id' => $question->exam_id,
                 'question_id' => $question->id,
-                'action' => 'created',
+                'actions' => 'created',
                 'new_data' => $question->toArray(),
                 'edit_reason' => 'Initial creation',
                 'ip_address' => $request->ip(),

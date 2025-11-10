@@ -372,6 +372,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::prefix('super-admin')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/api/universities/{country}', [SuperAdminController::class, 'getUniversitiesByCountry']);
+    Route::get('/api/subjects/{university}', [SuperAdminController::class, 'getSubjectsByUniversity']);
+    Route::get('/api/exams/{subject}', [SuperAdminController::class, 'getExamsBySubject']);
+});
 // ===== WEBHOOK ROUTES (Outside auth middleware) =====
 Route::prefix('webhooks')->name('webhooks.')->group(function () {
     Route::post('/exam-completed', [ExamAttemptsController::class, 'examCompletedWebhook'])->name('exam-completed');

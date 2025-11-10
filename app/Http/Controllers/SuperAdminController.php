@@ -673,53 +673,6 @@ class SuperAdminController extends Controller
         return response()->json(['status' => 'received']);
     }
 
-    // Additional analytics methods
-    // public function performanceAnalytics(): View
-    // {
-    //     return view('super_admin.analytics.performance');
-    // }
-
-    // public function trendsAnalytics(): View
-    // {
-    //     return view('super_admin.analytics.trends');
-    // }
-
-    // public function reportsAnalytics(): View
-    // {
-    //     return view('super_admin.analytics.reports');
-    // }
-
-    // public function generateReport(Request $request)
-    // {
-    //     return back()->with('success', 'Report generated successfully.');
-    // }
-
-    // // Monitoring methods
-    // public function liveMonitoring()
-    // {
-    //     return view('super_admin.monitoring.live');
-    // }
-
-    // public function apiLiveData()
-    // {
-    //     return response()->json([
-    //         'cpu_usage' => rand(20, 80).'%',
-    //         'memory_usage' => rand(30, 70).'%',
-    //         'active_users' => User::count(),
-    //         'timestamp' => now()->toISOString()
-    //     ]);
-    // }
-
-    // public function auditLogs()
-    // {
-    //     return view('super_admin.monitoring.audit-logs');
-    // }
-
-    // public function systemHealth()
-    // {
-    //     return view('super_admin.monitoring.system-health');
-    // }
-
     // Webhook handlers
     public function examCompletedWebhook(Request $request)
     {
@@ -727,13 +680,39 @@ class SuperAdminController extends Controller
         return response()->json(['status' => 'received']);
     }
 
-    // public function systemAlertWebhook(Request $request)
-    // {
-    //     // Handle system alert webhook
-    //     return response()->json(['status' => 'received']);
-    // }
+    public function getUniversitiesByCountry($country)
+    {
+        $universities = universities::where('country', $country)
+            ->where('is_active', true)
+            ->select('id', 'name', 'code', 'country')
+            ->orderBy('name')
+            ->get();
+        
+        return response()->json($universities);
+    }
 
-    // Helper Methods
+    public function getSubjectsByUniversity($universityId)
+    {
+        $subjects = subjects::where('university_id', $universityId)
+            ->where('is_active', true)
+            ->select('id', 'name', 'code', 'university_id')
+            ->orderBy('name')
+            ->get();
+        
+        return response()->json($subjects);
+    }
+
+    public function getExamsBySubject($subjectId)
+    {
+        $exams = exams::where('subject_id', $subjectId)
+            ->where('is_active', true)
+            ->select('id', 'title', 'subject_id')
+            ->orderBy('title')
+            ->get();
+        
+        return response()->json($exams);
+    }
+
     private function getUserGrowthData()
     {
         return User::selectRaw('DATE(created_at) as date, COUNT(*) as count')
